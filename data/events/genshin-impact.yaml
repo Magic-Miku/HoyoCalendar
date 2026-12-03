@@ -693,24 +693,24 @@
   source_url: https://www.miyoushe.com/ys/article/79448861
 - id: gi-版本更新-《原神》7.3 版本停服更新
   game: genshin-impact
-  title: 《原神》7.3 版本停服更新
+  title: 《原神》7.3 版本「她所眷爱的世界」停服更新
   type: 版本更新
   start_date: '2026-12-16'
   end_date: '2026-12-16'
   color: '#ffffff'
   tags:
   - 自动推理
-  - 待确认版本
+  calibrated: B站前瞻公告
 - id: gi-前瞻直播-《原神》7.3 版本前瞻特别节目
   game: genshin-impact
-  title: 《原神》7.3 版本前瞻特别节目
+  title: 《原神》7.3 版本「她所眷爱的世界」前瞻特别节目
   type: 前瞻直播
-  start_date: '2026-12-05'
-  end_date: '2026-12-05'
+  start_date: '2026-12-04'
+  end_date: '2026-12-04'
   color: '#7dc4ea'
   tags:
   - 自动推理
-  - 待确认版本
+  calibrated: B站前瞻公告
 - id: gi-深境螺旋-深境螺旋1216
   game: genshin-impact
   title: 深境螺旋1216
@@ -744,6 +744,7 @@
   end_date: '2026-12-15'
   color: '#ecd8bf'
   source_url: https://www.miyoushe.com/ys/article/79660850
+  calibrated: B站总览
 - id: gi-卡池-2026-11-华黍由仪祈愿驹隙
   game: genshin-impact
   title: 「华黍由仪」祈愿：「驹隙隐泉·兹白(岩)」概率UP
@@ -752,6 +753,7 @@
   end_date: '2026-12-15'
   color: '#dbd9d0'
   source_url: https://www.miyoushe.com/ys/article/79660849
+  calibrated: B站总览
 - id: gi-卡池-2026-11-炎天铸名祈愿集录
   game: genshin-impact
   title: 「炎天铸名」祈愿：集录祈愿开启
@@ -776,3 +778,20 @@
   end_date: '2026-12-06'
   color: '#cce0f0'
   source_url: https://www.miyoushe.com/ys/article/79766514
+- id: gi-常规-2026-11-游赏耀星漫兴
+  game: genshin-impact
+  title: 「游赏耀星·漫兴」
+  type: 常规活动
+  start_date: '2026-11-30'
+  end_date: '2026-12-13'
+  color: '#b9bdf2'
+  source_url: https://www.miyoushe.com/ys/article/79836279
+- id: gi-幻想真境剧诗-幻想真境剧诗0101
+  game: genshin-impact
+  title: 幻想真境剧诗0101
+  type: 高难挑战
+  start_date: '2027-01-01'
+  end_date: '2027-01-31'
+  color: '#7ba6f4'
+  tags:
+  - 自动推理
