@@ -39,6 +39,18 @@ jobs:
           git fetch upstream main
 
           before=$(git rev-parse HEAD)
+
+          # 上游修改了 fork 已删除的 maintain.yml，直接 merge 会触发 modify/delete 冲突，
+          # 冲突发生在下面的恢复逻辑之前，导致同步一直失败。
+          # 合并前先把 workflow 目录临时对齐到上游，合并完成后恢复 fork 版本。
+          if ! git diff --quiet "$before" upstream/main -- .github/workflows/; then
+            git checkout upstream/main -- .github/workflows/
+            git add -A .github/workflows/
+            if ! git diff --cached --quiet; then
+              git commit -m "temp: align workflows for merge"
+            fi
+          fi
+
           if ! git merge upstream/main --no-edit; then
             git merge --abort || true
             echo "::error::与 upstream/main 合并冲突，需要人工处理"
