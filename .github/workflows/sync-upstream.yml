@@ -29,8 +29,8 @@ jobs:
           node-version: '24'
           cache: 'npm'
 
-      - name: 合并上游（先不推送）
-        id: merge
+      - name: 同步上游活动数据（不合并代码）
+        id: sync
         run: |
           set -euo pipefail
           git config user.name  "github-actions[bot]"
@@ -38,66 +38,41 @@ jobs:
           git remote add upstream https://github.com/autummu2/HoyoCalendar.git
           git fetch upstream main
 
-          before=$(git rev-parse HEAD)
+          # 上游每天约 16:00（北京时间）由本机脚本更新 data/events/。
+          # fork 只需要这些 YAML：不做整仓 merge，从根上避开 workflow、
+          # package-lock、src、tools 等文件的合并冲突。
+          # 先清空再检出，保证上游新增或删除的数据文件都能反映。
+          rm -rf data/events
+          git checkout upstream/main -- data/events/
+          git add -A data/events/
 
-          # 上游修改了 fork 已删除的 maintain.yml，直接 merge 会触发 modify/delete 冲突，
-          # 冲突发生在下面的恢复逻辑之前，导致同步一直失败。
-          # 合并前先把 workflow 目录临时对齐到上游，合并完成后恢复 fork 版本。
-          if ! git diff --quiet "$before" upstream/main -- .github/workflows/; then
-            git checkout upstream/main -- .github/workflows/
-            git add -A .github/workflows/
-            if ! git diff --cached --quiet; then
-              git commit -m "temp: align workflows for merge"
-            fi
-          fi
-
-          if ! git merge upstream/main --no-edit; then
-            git merge --abort || true
-            echo "::error::与 upstream/main 合并冲突，需要人工处理"
-            exit 1
-          fi
-          after=$(git rev-parse HEAD)
-
-          if [ "$before" = "$after" ]; then
+          if git diff --cached --quiet -- data/events/; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "上游无新提交，跳过门禁与推送。"
+            echo "上游活动数据无变化，跳过门禁与推送。"
             exit 0
           fi
 
-          # GITHUB_TOKEN 无权推送 .github/workflows/ 下的变更，
-          # 上游新增 maintain.yml 后 push 会被拒。fork 只保留自己的 workflow。
-          git checkout "$before" -- .github/workflows/
-          added=$(git diff --name-only --diff-filter=A "$before" -- .github/workflows/ || true)
-          if [ -n "$added" ]; then
-            echo "以下上游新增 workflow 不进入 fork："
-            echo "$added"
-            echo "$added" | xargs -r git rm -f --
-          fi
-          if ! git diff --cached --quiet -- .github/workflows/; then
-            git commit --amend --no-edit
-            after=$(git rev-parse HEAD)
-          fi
-
+          git commit -m "data: 同步上游活动数据 $(date -u +%Y-%m-%dT%H:%MZ)"
           echo "changed=true" >> "$GITHUB_OUTPUT"
-          echo "上游有新提交：$before → $after"
+          echo "已同步活动数据：$(git rev-parse --short HEAD)"
 
       - name: 安装依赖
-        if: steps.merge.outputs.changed == 'true'
+        if: steps.sync.outputs.changed == 'true'
         run: npm ci --no-audit --no-fund
 
       - name: 校验活动数据
-        if: steps.merge.outputs.changed == 'true'
+        if: steps.sync.outputs.changed == 'true'
         run: node scripts/validate-data.mjs
 
       - name: lint / test / build 门禁
-        if: steps.merge.outputs.changed == 'true'
+        if: steps.sync.outputs.changed == 'true'
         run: |
           npm run lint
           npm test
           npm run build
 
       - name: 推送到 fork（触发 Pages 自动部署）
-        if: steps.merge.outputs.changed == 'true'
+        if: steps.sync.outputs.changed == 'true'
         run: git push origin main
 
       - name: 失败告警（自动开 / 更新 Issue）
@@ -115,7 +90,7 @@ jobs:
               `- 触发方式：${context.eventName}`,
               `- 时间：${new Date().toISOString()}`,
               '',
-              '常见原因：与 upstream/main 合并冲突，或 lint / test / build / 数据校验失败。',
+              '常见原因：拉取上游活动数据失败，或 lint / test / build / 数据校验失败。',
             ].join('\n');
             try {
               const issues = await github.paginate(github.rest.issues.listForRepo, {
